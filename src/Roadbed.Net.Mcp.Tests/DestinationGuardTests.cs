@@ -12,6 +12,10 @@ public sealed class DestinationGuardTests
 {
     #region Public Methods
 
+    /// <summary>
+    /// Proves that a host whose only answer is a public address passes.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task PublicAnswer_Passes()
     {
@@ -20,6 +24,10 @@ public sealed class DestinationGuardTests
         Assert.IsNull(await guard.InspectAsync("careers.example.com"));
     }
 
+    /// <summary>
+    /// Proves that an ordinary-looking host that resolves to a private address is refused.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task InwardPointingHostname_IsRefused()
     {
@@ -32,6 +40,10 @@ public sealed class DestinationGuardTests
             await guard.InspectAsync("careers.example.com"));
     }
 
+    /// <summary>
+    /// Proves that a host is refused when any one of its answers is not public.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task EveryAddressMustBePublic_NotJustTheFirst()
     {
@@ -45,6 +57,10 @@ public sealed class DestinationGuardTests
             await guard.InspectAsync("split.example.com"));
     }
 
+    /// <summary>
+    /// Proves that a host with no answer is refused.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task HostThatDoesNotResolve_IsRefused()
     {
@@ -54,6 +70,10 @@ public sealed class DestinationGuardTests
         Assert.AreEqual(RefusalReasons.HostDidNotResolve, await guard.InspectAsync("nowhere.example.com"));
     }
 
+    /// <summary>
+    /// Proves that a host that answers only with a private IPv6 address is refused.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task IPv6OnlyPrivateAnswer_IsRefused()
     {

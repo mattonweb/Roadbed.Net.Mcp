@@ -26,12 +26,19 @@ internal sealed class StubAddressResolver : IAddressResolver
     /// <summary>Gets or sets the answer given for a host with no explicit entry.</summary>
     public IPAddress[] Default { get; set; } = [IPAddress.Parse("93.184.216.34")];
 
+    /// <summary>
+    /// Sets the addresses the resolver answers with for a host.
+    /// </summary>
+    /// <param name="host">The host to answer for.</param>
+    /// <param name="addresses">The addresses to answer with, in order.</param>
+    /// <returns>This resolver, so entries can be chained.</returns>
     public StubAddressResolver Add(string host, params string[] addresses)
     {
         this._answers[host] = Array.ConvertAll(addresses, IPAddress.Parse);
         return this;
     }
 
+    /// <inheritdoc/>
     public Task<IReadOnlyList<IPAddress>> ResolveAsync(string host, CancellationToken cancellationToken = default)
     {
         this.Queried.Add(host);
@@ -55,12 +62,25 @@ internal sealed class StubHttpMessageHandler : HttpMessageHandler
     /// <summary>Gets or sets an exception to throw instead of answering.</summary>
     public Exception? Throw { get; set; }
 
+    /// <summary>
+    /// Sets the response the handler gives for a URL.
+    /// </summary>
+    /// <param name="url">The absolute URL to answer.</param>
+    /// <param name="respond">Builds the response each time the URL is requested.</param>
+    /// <returns>This handler, so routes can be chained.</returns>
     public StubHttpMessageHandler Route(string url, Func<HttpResponseMessage> respond)
     {
         this._routes[url] = respond;
         return this;
     }
 
+    /// <summary>
+    /// Answers a URL with a redirect.
+    /// </summary>
+    /// <param name="url">The absolute URL to answer.</param>
+    /// <param name="status">The redirect status.</param>
+    /// <param name="location">The Location header value, sent as is.</param>
+    /// <returns>This handler, so routes can be chained.</returns>
     public StubHttpMessageHandler RouteRedirect(string url, HttpStatusCode status, string location)
     {
         return this.Route(url, () =>
@@ -71,6 +91,14 @@ internal sealed class StubHttpMessageHandler : HttpMessageHandler
         });
     }
 
+    /// <summary>
+    /// Answers a URL with a text body.
+    /// </summary>
+    /// <param name="url">The absolute URL to answer.</param>
+    /// <param name="body">The body text.</param>
+    /// <param name="status">The status code.</param>
+    /// <param name="contentType">The media type of the body.</param>
+    /// <returns>This handler, so routes can be chained.</returns>
     public StubHttpMessageHandler RouteBody(
         string url,
         string body,
@@ -83,6 +111,7 @@ internal sealed class StubHttpMessageHandler : HttpMessageHandler
         });
     }
 
+    /// <inheritdoc/>
     protected override Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
@@ -109,6 +138,10 @@ internal sealed class StubHttpMessageHandler : HttpMessageHandler
 /// </summary>
 internal static class TestFactory
 {
+    /// <summary>
+    /// Builds the configuration the tests share, with host spacing off.
+    /// </summary>
+    /// <returns>The configuration.</returns>
     public static FetchConfig Config()
     {
         // No spacing delay: politeness is tested on its own, and every other test would
@@ -116,6 +149,13 @@ internal static class TestFactory
         return new FetchConfig { MinHostIntervalMilliseconds = 0 };
     }
 
+    /// <summary>
+    /// Builds a fetch service over the given test doubles.
+    /// </summary>
+    /// <param name="handler">The scripted HTTP handler.</param>
+    /// <param name="resolver">The scripted address resolver.</param>
+    /// <param name="config">The configuration, or the shared test configuration when omitted.</param>
+    /// <returns>The fetch service.</returns>
     public static FetchService Fetcher(
         StubHttpMessageHandler handler,
         StubAddressResolver resolver,
@@ -132,6 +172,11 @@ internal static class TestFactory
             NullLogger<FetchService>.Instance);
     }
 
+    /// <summary>
+    /// Reads a fixture file copied to the test output.
+    /// </summary>
+    /// <param name="name">The fixture's file name.</param>
+    /// <returns>The fixture's text.</returns>
     public static string Fixture(string name)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", name);

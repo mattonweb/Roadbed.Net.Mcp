@@ -18,6 +18,10 @@ public sealed class FetchServiceTests
 {
     #region Redirects - zone 4
 
+    /// <summary>
+    /// Proves that a redirect chain whose last hop resolves to a private address is refused, and that the hop is never contacted.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task RedirectChainEndingAtAPrivateAddress_IsRefused()
     {
@@ -45,6 +49,10 @@ public sealed class FetchServiceTests
         CollectionAssert.DoesNotContain(handler.Requested, "https://inside.example.com/x");
     }
 
+    /// <summary>
+    /// Proves that a redirect from HTTPS to plain HTTP is refused rather than followed.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task RedirectToPlainHttp_IsRefusedNotDowngraded()
     {
@@ -58,6 +66,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(RefusalReasons.SchemeNotHttps, result.RefusalReason);
     }
 
+    /// <summary>
+    /// Proves that a refused plain-HTTP redirect reports the redirect stage and the hop it declined, while the fields operators already read stay as they were.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task RedirectToPlainHttp_NamesTheHopItDeclined()
     {
@@ -81,6 +93,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual("https://start.example.com/", result.FinalUrl);
     }
 
+    /// <summary>
+    /// Proves that a refusal of the caller's own URL is staged as the request, which separates it from the same reason at a redirect.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task ACallersOwnBadUrl_IsStagedAsTheRequest()
     {
@@ -94,6 +110,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual("http://example.com/", result.RefusedUrl);
     }
 
+    /// <summary>
+    /// Proves that a refused protocol-relative hop reports the absolute URL that was judged, not the raw Location header.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task ARefusedRelativeHop_ReportsTheResolvedUrlNotTheRawHeader()
     {
@@ -111,6 +131,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(RefusalStages.Redirect, result.RefusalStage);
     }
 
+    /// <summary>
+    /// Proves that the redirect count includes the hops followed before the refused one.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task AHopRefusedAfterOneFollowedHop_CountsThatHop()
     {
@@ -129,6 +153,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(1, result.RedirectCount);
     }
 
+    /// <summary>
+    /// Proves that a redirect to an IP literal is refused by the string rules.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task RedirectToAnIpLiteral_IsRefusedByTheStringGate()
     {
@@ -142,6 +170,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(RefusalReasons.AuthorityIsIpLiteral, result.RefusalReason);
     }
 
+    /// <summary>
+    /// Proves that five redirects are followed and the sixth is refused.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task FiveHopsAreFollowed_TheSixthIsRefused()
     {
@@ -164,6 +196,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(6, handler.Requested.Count);
     }
 
+    /// <summary>
+    /// Proves that a relative redirect is resolved against the current URL, validated again and followed.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task RelativeRedirect_IsResolvedThenRevalidated()
     {
@@ -179,6 +215,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(1, result.RedirectCount);
     }
 
+    /// <summary>
+    /// Proves that a protocol-relative redirect still passes through the address check, which refuses an inward-pointing host.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task ProtocolRelativeRedirect_StillRunsEveryZone()
     {
@@ -195,6 +235,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(RefusalReasons.HostResolvesToNonPublicAddress, result.RefusalReason);
     }
 
+    /// <summary>
+    /// Proves that a redirect with no Location header is refused.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task RedirectWithoutALocationHeader_IsRefused()
     {
@@ -212,6 +256,10 @@ public sealed class FetchServiceTests
 
     #region Blocked versus empty - the pair most likely to be conflated
 
+    /// <summary>
+    /// Proves that a bot challenge and a legitimately empty page, both HTTP 200, produce different outcomes.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task ChallengePageAndEmptyPage_ProduceDifferentOutcomes()
     {
@@ -239,6 +287,10 @@ public sealed class FetchServiceTests
         Assert.AreNotEqual(walled.Outcome, open.Outcome);
     }
 
+    /// <summary>
+    /// Proves that an empty body is a successful fetch, not a blocked one.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task AGenuinelyEmptyBody_IsOkNotBlocked()
     {
@@ -251,6 +303,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(0, result.ContentLength);
     }
 
+    /// <summary>
+    /// Proves that words such as captcha in ordinary page text do not mark the page as blocked.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task ChallengeMarkersDoNotFireOnOrdinaryProse()
     {
@@ -264,6 +320,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(FetchOutcome.Ok, result.Outcome);
     }
 
+    /// <summary>
+    /// Proves that a page carrying Cloudflare's passive bot-management script is read as ordinary content, not as a challenge.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task PassiveCloudflareScript_IsOkNotBlocked()
     {
@@ -279,6 +339,10 @@ public sealed class FetchServiceTests
         Assert.IsTrue(result.Ok);
     }
 
+    /// <summary>
+    /// Proves that the challenge fixture still carries the narrowed challenge path and is still detected as blocked.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task ChallengeFixture_IsStillBlocked_AndCarriesTheNarrowedPathOnItsOwn()
     {
@@ -300,6 +364,12 @@ public sealed class FetchServiceTests
 
     #region Outcomes
 
+    /// <summary>
+    /// Proves that each HTTP status maps to its outcome and that the status is reported as received.
+    /// </summary>
+    /// <param name="status">The status the stub server answers with.</param>
+    /// <param name="expected">The outcome that status must produce.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     [DataRow(HttpStatusCode.NotFound, FetchOutcome.NotFound)]
     [DataRow(HttpStatusCode.Gone, FetchOutcome.NotFound)]
@@ -320,6 +390,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual((int)status, result.Status);
     }
 
+    /// <summary>
+    /// Proves that a transport failure is an error with no status and an empty body.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task TransportFailure_IsAnError_AndSaysNothingWasRead()
     {
@@ -333,6 +407,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(string.Empty, result.Body);
     }
 
+    /// <summary>
+    /// Proves that a refused URL is never sent to the network and is reported as requested.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task RefusedBeforeAnythingIsSent()
     {
@@ -352,6 +430,10 @@ public sealed class FetchServiceTests
 
     #region The body is the raw response
 
+    /// <summary>
+    /// Proves that the body is the raw response, unchanged and not truncated.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task BodyIsReturnedByteForByte()
     {
@@ -369,6 +451,10 @@ public sealed class FetchServiceTests
         Assert.IsFalse(result.Truncated);
     }
 
+    /// <summary>
+    /// Proves that a body over the size cap is cut at the cap and marked truncated, and that the fetch still succeeds.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task OversizeBody_IsTruncatedNotAnError()
     {
@@ -384,6 +470,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(1024, result.Body.Length);
     }
 
+    /// <summary>
+    /// Proves that a body exactly the size of the cap is not marked truncated.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task BodyThatExactlyFitsTheCap_IsNotMarkedTruncated()
     {
@@ -397,6 +487,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(1024, result.ContentLength);
     }
 
+    /// <summary>
+    /// Proves that a binary body is returned as Base64 with its content type.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task BinaryBody_IsBase64WithItsContentTypeIntact()
     {
@@ -424,6 +518,10 @@ public sealed class FetchServiceTests
 
     #region Caps
 
+    /// <summary>
+    /// Proves that a call past the session cap is throttled and sends nothing.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task SessionCap_ThrottlesWithoutSendingAnything()
     {
@@ -441,6 +539,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(2, handler.Requested.Count);
     }
 
+    /// <summary>
+    /// Proves that refused calls do not count against the session cap.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task RefusedCallsDoNotSpendTheBudget()
     {
@@ -454,6 +556,10 @@ public sealed class FetchServiceTests
         Assert.AreEqual(FetchOutcome.Ok, (await fetcher.GetAsync("https://example.com/")).Outcome);
     }
 
+    /// <summary>
+    /// Proves that a whole redirect chain counts as one call against the session cap.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task AWholeRedirectChainCostsOneCall()
     {

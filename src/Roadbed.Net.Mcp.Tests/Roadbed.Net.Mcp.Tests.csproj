@@ -3,10 +3,11 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
-    <!-- Tests are not held to the production analyzer stack. -->
-    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- 021B: suppressed pending 021D — StyleCop.Analyzers 1.1.118 predates C# 9 and reports target-typed
+         new() as SA1000 and a null-forgiving ! after a call as SA1009; the code is not misformatted, and the
+         space either rule asks for is the form a newer StyleCop flags. The 021D StyleCop upgrade retires both. -->
+    <NoWarn>$(NoWarn);SA1000;SA1009</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

@@ -13,6 +13,11 @@ public sealed class AddressPolicyTests
 {
     #region IPv4 rejected ranges
 
+    /// <summary>
+    /// Proves that every IPv4 address inside a rejected range is not treated as public.
+    /// </summary>
+    /// <param name="address">The address under test.</param>
+    /// <param name="range">The rejected range the address falls in, named in the failure message.</param>
     [TestMethod]
     [DataRow("0.0.0.0", "0/8")]
     [DataRow("0.255.255.255", "0/8")]
@@ -46,6 +51,10 @@ public sealed class AddressPolicyTests
             $"{address} is in {range} and must not be treated as public.");
     }
 
+    /// <summary>
+    /// Proves that the IPv4 addresses just outside each rejected range, and ordinary public ones, are treated as public.
+    /// </summary>
+    /// <param name="address">The address under test.</param>
     [TestMethod]
 
     // The addresses immediately outside each rejected range, so a boundary that drifts by
@@ -81,6 +90,11 @@ public sealed class AddressPolicyTests
 
     #region IPv6 rejected ranges
 
+    /// <summary>
+    /// Proves that every IPv6 address inside a rejected range is not treated as public.
+    /// </summary>
+    /// <param name="address">The address under test.</param>
+    /// <param name="range">The rejected range the address falls in, named in the failure message.</param>
     [TestMethod]
     [DataRow("::1", "loopback")]
     [DataRow("::", "unspecified")]
@@ -98,6 +112,10 @@ public sealed class AddressPolicyTests
             $"{address} is in {range} and must not be treated as public.");
     }
 
+    /// <summary>
+    /// Proves that ordinary public IPv6 addresses are treated as public.
+    /// </summary>
+    /// <param name="address">The address under test.</param>
     [TestMethod]
     [DataRow("2606:2800:220:1:248:1893:25c8:1946")]
     [DataRow("2001:4860:4860::8888")]
@@ -106,6 +124,10 @@ public sealed class AddressPolicyTests
         Assert.IsTrue(AddressPolicy.IsPublic(IPAddress.Parse(address)), $"{address} must not be blocked.");
     }
 
+    /// <summary>
+    /// Proves that an IPv4-mapped IPv6 address is unwrapped and judged by the IPv4 rules.
+    /// </summary>
+    /// <param name="address">The address under test.</param>
     [TestMethod]
     [DataRow("::ffff:10.0.0.1")]
     [DataRow("::ffff:127.0.0.1")]
@@ -118,6 +140,9 @@ public sealed class AddressPolicyTests
         Assert.IsFalse(AddressPolicy.IsPublic(IPAddress.Parse(address)), $"{address} must be unwrapped.");
     }
 
+    /// <summary>
+    /// Proves that unwrapping an IPv4-mapped address does not block a public one.
+    /// </summary>
     [TestMethod]
     public void IPv4MappedPublicAddress_StaysPublic()
     {

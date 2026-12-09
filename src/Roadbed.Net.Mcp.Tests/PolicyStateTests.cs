@@ -15,6 +15,9 @@ public sealed class PolicyStateTests
 {
     #region Usage cap
 
+    /// <summary>
+    /// Proves that the usage counter allows calls up to its limit and refuses every call after.
+    /// </summary>
     [TestMethod]
     public void UsageCounter_StopsAtTheLimit()
     {
@@ -28,6 +31,9 @@ public sealed class PolicyStateTests
         Assert.AreEqual(0, counter.Remaining);
     }
 
+    /// <summary>
+    /// Proves that the session cap defaults to the ruled fifty calls.
+    /// </summary>
     [TestMethod]
     public void UsageCounter_DefaultsToTheRuledFifty()
     {
@@ -40,6 +46,10 @@ public sealed class PolicyStateTests
 
     #region Host spacing
 
+    /// <summary>
+    /// Proves that a second request to the same host waits out the minimum interval.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task Spacing_MakesTheSecondRequestToAHostWait()
     {
@@ -58,6 +68,10 @@ public sealed class PolicyStateTests
             $"The second turn waited only {stopwatch.ElapsedMilliseconds}ms.");
     }
 
+    /// <summary>
+    /// Proves that the wait applies per host and does not delay a different host.
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [TestMethod]
     public async Task Spacing_IsPerHost()
     {
@@ -78,6 +92,9 @@ public sealed class PolicyStateTests
 
     #region Circuit
 
+    /// <summary>
+    /// Proves that the circuit opens at the failure threshold, and only for the failing host.
+    /// </summary>
     [TestMethod]
     public void Circuit_OpensAtTheThresholdAndOnlyForThatHost()
     {
@@ -94,6 +111,9 @@ public sealed class PolicyStateTests
         Assert.IsFalse(spacing.IsCircuitOpen("fine.example.com"));
     }
 
+    /// <summary>
+    /// Proves that a success resets the run of failures counted toward the threshold.
+    /// </summary>
     [TestMethod]
     public void Circuit_SuccessClearsTheRunOfFailures()
     {
@@ -110,6 +130,9 @@ public sealed class PolicyStateTests
         Assert.IsFalse(spacing.IsCircuitOpen("example.com"));
     }
 
+    /// <summary>
+    /// Proves that an open circuit closes again once its cooldown has passed.
+    /// </summary>
     [TestMethod]
     public void Circuit_CooldownExpires()
     {

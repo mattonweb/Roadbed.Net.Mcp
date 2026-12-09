@@ -14,6 +14,11 @@ public sealed class UrlValidationTests
 {
     #region The SDD section 5 measurement table
 
+    /// <summary>
+    /// Proves that each row of the SDD section 5 measurement table is refused by the rule that names it.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
+    /// <param name="expected">The refusal reason the row must earn.</param>
     [TestMethod]
 
     // https://evil.com@10.0.0.1/x parses with host 10.0.0.1 and userInfo evil.com: the
@@ -45,12 +50,19 @@ public sealed class UrlValidationTests
 
     #region Zone 1, rule by rule
 
+    /// <summary>
+    /// Proves that rule 1 refuses a URL over the length limit.
+    /// </summary>
     [TestMethod]
     public void Rule1_TooLong()
     {
         AssertRefused("https://example.com/" + new string('a', 2100), RefusalReasons.UrlTooLong);
     }
 
+    /// <summary>
+    /// Proves that rule 2 refuses whitespace, control and non-ASCII characters.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://exa mple.com/")]
     [DataRow("https://example.com/a\rb")]
@@ -64,6 +76,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.UrlHasDisallowedCharacters);
     }
 
+    /// <summary>
+    /// Proves that rule 3 refuses every scheme but HTTPS.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("http://example.com/")]
     [DataRow("file:///etc/passwd")]
@@ -77,12 +93,19 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.SchemeNotHttps);
     }
 
+    /// <summary>
+    /// Proves that rule 4 refuses a URL with an empty authority.
+    /// </summary>
     [TestMethod]
     public void Rule4_EmptyAuthority()
     {
         AssertRefused("https:///path", RefusalReasons.AuthorityEmpty);
     }
 
+    /// <summary>
+    /// Proves that rule 5 refuses an authority that carries user info.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://user@example.com/")]
     [DataRow("https://user:secret@example.com/")]
@@ -92,6 +115,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.AuthorityHasUserInfo);
     }
 
+    /// <summary>
+    /// Proves that rule 6 refuses an explicit port, the default one included.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://example.com:8443/")]
     [DataRow("https://example.com:443/")]
@@ -100,6 +127,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.AuthorityHasPort);
     }
 
+    /// <summary>
+    /// Proves that rule 7 refuses a percent escape or a backslash in the authority.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://exa%2emple.com/")]
     [DataRow("https://example.com\\evil.test/")]
@@ -108,6 +139,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.AuthorityHasEscapeOrBackslash);
     }
 
+    /// <summary>
+    /// Proves that rule 8 refuses an IP literal in every form the parser accepts.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://10.0.0.1/")]
     [DataRow("https://127.0.0.1/")]
@@ -119,6 +154,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.AuthorityIsIpLiteral);
     }
 
+    /// <summary>
+    /// Proves that rule 9 refuses a hostname that embeds an IPv4 address in its labels.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://10.0.0.1.nip.io/")]
     [DataRow("https://192.168.1.1.sslip.io/")]
@@ -128,6 +167,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.AuthorityHasEmbeddedIpLabels);
     }
 
+    /// <summary>
+    /// Proves that rule 10 refuses a single-label host.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://localhost/")]
     [DataRow("https://intranet/")]
@@ -137,6 +180,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.AuthorityHasNoDot);
     }
 
+    /// <summary>
+    /// Proves that rule 11 refuses a final label that is not alphabetic and at least two letters long.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://example.c/")]
     [DataRow("https://example.123/")]
@@ -147,6 +194,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.AuthorityTldNotAlphabetic);
     }
 
+    /// <summary>
+    /// Proves that rule 12 refuses the reserved local suffixes, whatever their case.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://printer.local/")]
     [DataRow("https://vault.internal/")]
@@ -158,6 +209,10 @@ public sealed class UrlValidationTests
         AssertRefused(url, RefusalReasons.AuthorityIsReservedSuffix);
     }
 
+    /// <summary>
+    /// Proves that an empty or null URL is refused as empty.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("")]
     [DataRow((string?)null)]
@@ -170,6 +225,10 @@ public sealed class UrlValidationTests
 
     #region What must still get through
 
+    /// <summary>
+    /// Proves that ordinary public URLs pass, on port 443, whatever their top-level domain.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
 
     // No TLD allowlist. It was considered and rejected: it defends nothing, because a .com
@@ -196,6 +255,9 @@ public sealed class UrlValidationTests
         Assert.AreEqual(443, uri.Port);
     }
 
+    /// <summary>
+    /// Proves that rule 9 needs four consecutive numeric labels, and three do not trip it.
+    /// </summary>
     [TestMethod]
     public void ThreeNumericLabelsAreNotEnoughToTripRule9()
     {
@@ -206,6 +268,9 @@ public sealed class UrlValidationTests
         Assert.AreEqual(RefusalReasons.AuthorityHasEmbeddedIpLabels, reason);
     }
 
+    /// <summary>
+    /// Proves that a query or fragment straight after an IP literal does not hide it from rule 8.
+    /// </summary>
     [TestMethod]
     public void QueryStringDoesNotSmuggleAnIpPastTheAuthorityRules()
     {
