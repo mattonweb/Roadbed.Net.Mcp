@@ -36,6 +36,9 @@ public sealed class ToolWiringTests
 
     #region Tool list
 
+    /// <summary>
+    /// Proves that the server advertises exactly one tool.
+    /// </summary>
     [TestMethod]
     public void Server_AdvertisesExactlyOneTool()
     {
@@ -44,6 +47,9 @@ public sealed class ToolWiringTests
         Assert.AreEqual(1, tools.Length);
     }
 
+    /// <summary>
+    /// Proves that the one tool is named Get.
+    /// </summary>
     [TestMethod]
     public void Tool_IsNamedGet()
     {
@@ -52,6 +58,9 @@ public sealed class ToolWiringTests
         Assert.AreEqual("Get", tool.Name);
     }
 
+    /// <summary>
+    /// Proves that the tool's input schema has one property, a required string named url.
+    /// </summary>
     [TestMethod]
     public void Tool_TakesOneRequiredStringUrl()
     {
@@ -66,6 +75,9 @@ public sealed class ToolWiringTests
         CollectionAssert.AreEqual(new[] { "url" }, required);
     }
 
+    /// <summary>
+    /// Proves that the advertised description matches the one written on the tool.
+    /// </summary>
     [TestMethod]
     public void Tool_CarriesTheSourceDescription()
     {

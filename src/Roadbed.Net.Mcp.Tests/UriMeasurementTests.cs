@@ -18,6 +18,9 @@ public sealed class UriMeasurementTests
 {
     #region Public Methods
 
+    /// <summary>
+    /// Proves that in a URL with user info, the parser's host is the address after the at sign, not the domain before it.
+    /// </summary>
     [TestMethod]
     public void CredentialedUrl_HostIsTheAddress_NotTheDomain()
     {
@@ -28,6 +31,10 @@ public sealed class UriMeasurementTests
         Assert.AreEqual(UriHostNameType.IPv4, uri.HostNameType);
     }
 
+    /// <summary>
+    /// Proves that decimal and hexadecimal host forms parse to the loopback address.
+    /// </summary>
+    /// <param name="url">The URL under test.</param>
     [TestMethod]
     [DataRow("https://2130706433/x")]
     [DataRow("https://0x7f000001/x")]
@@ -39,6 +46,9 @@ public sealed class UriMeasurementTests
         Assert.AreEqual(UriHostNameType.IPv4, uri.HostNameType);
     }
 
+    /// <summary>
+    /// Proves that a bracketed host parses as an IPv6 address.
+    /// </summary>
     [TestMethod]
     public void BracketedHost_ParsesAsIPv6()
     {
@@ -47,6 +57,9 @@ public sealed class UriMeasurementTests
         Assert.AreEqual(UriHostNameType.IPv6, uri.HostNameType);
     }
 
+    /// <summary>
+    /// Proves that a hostname with an embedded dotted quad parses as an ordinary DNS name.
+    /// </summary>
     [TestMethod]
     public void DottedQuadInAHostname_ParsesAsAnOrdinaryDnsName()
     {
@@ -59,6 +72,9 @@ public sealed class UriMeasurementTests
         Assert.AreEqual(UriHostNameType.Dns, uri.HostNameType);
     }
 
+    /// <summary>
+    /// Proves that a single-label name parses as a DNS name.
+    /// </summary>
     [TestMethod]
     public void PlainName_ParsesAsDns()
     {
@@ -68,6 +84,9 @@ public sealed class UriMeasurementTests
         Assert.AreEqual(UriHostNameType.Dns, uri.HostNameType);
     }
 
+    /// <summary>
+    /// Proves that the parser rejects the backslash form of a credentialed URL.
+    /// </summary>
     [TestMethod]
     public void BackslashCredentialForm_IsRejectedByTheParser()
     {

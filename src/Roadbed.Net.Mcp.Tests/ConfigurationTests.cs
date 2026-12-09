@@ -13,6 +13,9 @@ public sealed class ConfigurationTests
 {
     #region Defaults
 
+    /// <summary>
+    /// Proves that a configuration with nothing set carries the ruled defaults.
+    /// </summary>
     [TestMethod]
     public void RuledDefaults()
     {
@@ -24,6 +27,9 @@ public sealed class ConfigurationTests
         Assert.AreEqual(5, config.MaxRedirects);
     }
 
+    /// <summary>
+    /// Proves that the default user agent names the product and its contact details without impersonating a browser.
+    /// </summary>
     [TestMethod]
     public void DefaultUserAgent_IsSelfIdentifying_NotImpersonating()
     {
@@ -43,6 +49,9 @@ public sealed class ConfigurationTests
             agent);
     }
 
+    /// <summary>
+    /// Proves that the default user agent still names the product when no contact details are configured.
+    /// </summary>
     [TestMethod]
     public void DefaultUserAgent_StillIdentifiesWithoutContactDetails()
     {
@@ -51,6 +60,9 @@ public sealed class ConfigurationTests
         Assert.AreEqual("Mozilla/5.0 (compatible; Example.Agent/2.1)", agent);
     }
 
+    /// <summary>
+    /// Proves that a browser user agent is sent only when one is configured verbatim, and never by default.
+    /// </summary>
     [TestMethod]
     public void ImpersonationIsPossibleButOnlyByExplicitConfiguration()
     {
@@ -67,6 +79,9 @@ public sealed class ConfigurationTests
 
     #region Loading
 
+    /// <summary>
+    /// Proves that a missing configuration file yields the defaults rather than a failure.
+    /// </summary>
     [TestMethod]
     public void AbsentFile_MeansTheDefaults_NotAFailure()
     {
@@ -77,6 +92,9 @@ public sealed class ConfigurationTests
         Assert.AreEqual(50, config.MaxCallsPerSession);
     }
 
+    /// <summary>
+    /// Proves that values in the configuration file replace the defaults.
+    /// </summary>
     [TestMethod]
     public void ConfiguredValuesOverrideTheDefaults()
     {
@@ -102,6 +120,9 @@ public sealed class ConfigurationTests
         }
     }
 
+    /// <summary>
+    /// Proves that a configuration file that is not valid JSON fails startup instead of being partly applied.
+    /// </summary>
     [TestMethod]
     public void MalformedFile_FailsStartupRatherThanHalfApplying()
     {
@@ -117,6 +138,9 @@ public sealed class ConfigurationTests
         }
     }
 
+    /// <summary>
+    /// Proves that a configured value the server cannot work with is rejected.
+    /// </summary>
     [TestMethod]
     public void UnworkableValue_IsRejected()
     {
