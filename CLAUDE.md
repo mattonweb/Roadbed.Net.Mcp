@@ -2,6 +2,17 @@
 
 ## Recent changes (attended edits to this file — read, then carry on)
 
+- **2026-12-10 (attended session with Matt):** folder paths changed, and no rule. (1) Every repository on this machine
+  moved from `C:\Source` to `C:\Workspace\code`, with lowercase folder names. This one is
+  `C:\Workspace\code\roadbed.net.mcp`. `C:\Source` no longer exists. (2) Shared libraries now publish into
+  `C:\Workspace\libraries\<library>` instead of `C:\Workspace\Assemblies`. The Roadbed libraries are in
+  `C:\Workspace\libraries\roadbed`. You may read and copy from `C:\Workspace\libraries` (`.claude/settings.json` has
+  the folder under `additionalDirectories` plus the same `cp`, `Copy-Item` and `ls` rules as for
+  `C:\Workspace\Assemblies`). The re-vendoring section below says where the drop folders are, and its rules are
+  unchanged: only on an order, copy into the repo's own `src\`, never retarget a `HintPath`. A Build Order written
+  before this date that names a folder under `C:\Workspace\Assemblies` for a library that has since moved means the
+  new folder; say so in the hand-back. The 2026-11-07 line about reading `C:\Workspace\Assemblies` that sat here was
+  removed: you have run on that text since.
 - **2026-11-07, later (attended session with Matt):** `tools/publish-mcp.ps1` no longer refuses while a session holds the exe; it renames the held file aside and copies the new one in, because the first live run hit a session's lock after the guard had passed. The merge bullet says so. Nothing else changed.
 - **2026-11-07, later (attended session with Matt):** the exe now has a maintained version: the csproj holds
   `<Version>1.1.0</Version>` with the source-revision suffix off, and the working agreement gained the bullet
@@ -10,11 +21,6 @@
   `C:\Workspace\Apps\Roadbed.Net.Mcp`, which every consuming agent's `.mcp.json` names. It is a deploy: run only when a Build
   Order says to publish. The two sentences about the exe being placed by hand are rewritten; the `publish` scope is added;
   `.claude/settings.json` allows exactly `powershell -NoProfile -ExecutionPolicy Bypass -File tools\publish-mcp.ps1`.
-- **2026-11-07 (attended session with Matt):** you may now read and copy from `C:\Workspace\Assemblies`
-  (`.claude/settings.json` gained the folder under `additionalDirectories` plus `cp`, `Copy-Item`, `ls` and
-  `sha256sum` rules against it), so a Build Order can carry a re-vendor step instead of waiting on Matt's hand
-  copy. The new section "Re-vendoring from `C:\Workspace\Assemblies`" says the rest: only on an order, copy
-  into the repo's own `src\`, never retarget a `HintPath`. Nothing else changed.
 - **2026-10-21 (attended session with Matt):** your Build Orders now live on `main` of the private repository
   `agent-technology-build-plans`; the hub message is the notice naming the order's path and commit, and you read the
   order through the contents API as your own app (the author loop, skill 1.0.5, section 0). Your pull request names
@@ -91,19 +97,20 @@ and say why.
 
 Read-only git (`status`, `diff`, `log`, `show`, `branch`) is always fine.
 
-### Re-vendoring from `C:\Workspace\Assemblies` happens on a leader's order, never on your own
+### Re-vendoring from the drop folders happens on a leader's order, never on your own
 
-`C:\Workspace\Assemblies\Roadbed`, `C:\Workspace\Assemblies\SiteContentPolicy` and
-`C:\Workspace\Assemblies\Wanted` are the drop folders Matt publishes each shared library's latest Release into.
-You may read them and copy out of them (`.claude/settings.json` allows `cp`, `Copy-Item`, `ls` and `sha256sum`
-against them), so that a Build Order can carry a re-vendor step instead of waiting on Matt's hand copy.
+Each shared library's latest Release is published into its own drop folder under `C:\Workspace\libraries`; the Roadbed
+libraries are in `C:\Workspace\libraries\roadbed`. A library that has not moved there yet is still under
+`C:\Workspace\Assemblies`. The Build Order names the folder. You may read both and copy out of them
+(`.claude/settings.json` allows `cp`, `Copy-Item`, `ls` and `sha256sum` against them), so that a Build Order can carry
+a re-vendor step instead of waiting on Matt's hand copy.
 
 - **Only when an order says so.** You re-vendor when a Build Order from your leader names the folder, the files
   and the destination. A drop folder being newer than your copy is not an order. This repo takes a new version
   on its own schedule, the way it takes a NuGet update; never re-vendor as a side step of other work.
 - **Copy, never retarget.** The files land where the `HintPath` already points (the repo's own `src\`), and the
-  `.csproj` keeps pointing at that committed copy. Never point a `HintPath` or a `ProjectReference` at
-  `C:\Workspace\Assemblies`: the repo builds from what it has committed, on every machine.
+  `.csproj` keeps pointing at that committed copy. Never point a `HintPath` or a `ProjectReference` at a
+  drop folder: the repo builds from what it has committed, on every machine.
 - **The hand-back carries the evidence.** For each file copied: the drop-folder file's date, and the old and
   new size and SHA-256 (`sha256sum` before and after the copy). Commit with the `deps` scope, then build and
   test. A vendored update that breaks the build is reported in the hand-back, not patched around.
@@ -114,10 +121,10 @@ against them), so that a Build Order can carry a re-vendor step instead of waiti
 
 | Skill | Home | What it governs |
 |---|---|---|
-| `code-csharp-standards` | `C:\Source\Signalbox\skills\` | House C# rules: file layout, type taxonomy, method shape, the 500-line ceiling, allowed language features (C# 14). Its enforceable half is `src/.editorconfig` plus the analyzers |
-| `code-roadbed-csharp` | `C:\Source\Roadbed\skills\` | Code that consumes the vendored `Roadbed.*` libraries |
-| `devops-git-conventions` | `C:\Source\Signalbox\skills\` | Git: trunk-based `feature/` and `hotfix/` branches, Conventional Commits with the 72-character subject and the verification line in every body, pull requests, merge commits, SortVer tags. Binds every commit here, whoever makes it, and every commit message a hand-back proposes. It carries no scope list; this repo's is below |
-| `code-software-standards` | `C:\Source\Signalbox\skills\` | The language-neutral half of the house code standards, read before the language skill: the data-versus-behavior shape test, SOLID as review checks, behavior-class and data-type rules, method shape, error boundaries, the 500-line ceiling, ambient state as a dependency. A language skill refines it and never relaxes it |
+| `code-csharp-standards` | `C:\Workspace\code\signalbox\skills\` | House C# rules: file layout, type taxonomy, method shape, the 500-line ceiling, allowed language features (C# 14). Its enforceable half is `src/.editorconfig` plus the analyzers |
+| `code-roadbed-csharp` | `C:\Workspace\code\roadbed\skills\` | Code that consumes the vendored `Roadbed.*` libraries |
+| `devops-git-conventions` | `C:\Workspace\code\signalbox\skills\` | Git: trunk-based `feature/` and `hotfix/` branches, Conventional Commits with the 72-character subject and the verification line in every body, pull requests, merge commits, SortVer tags. Binds every commit here, whoever makes it, and every commit message a hand-back proposes. It carries no scope list; this repo's is below |
+| `code-software-standards` | `C:\Workspace\code\signalbox\skills\` | The language-neutral half of the house code standards, read before the language skill: the data-versus-behavior shape test, SOLID as review checks, behavior-class and data-type rules, method shape, error boundaries, the 500-line ceiling, ambient state as a dependency. A language skill refines it and never relaxes it |
 
 ⛔ **Matt owns every skill. Never edit a file under `.claude/skills/`**, however wrong it looks; report the
 defect in your hand-back. Each skill there is a Windows junction to its home repo, never a copy, and gitignored
