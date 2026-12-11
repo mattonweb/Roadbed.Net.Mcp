@@ -5,14 +5,14 @@
 - **2026-12-10 (attended session with Matt):** folder paths changed, and no rule. (1) Every repository on this machine
   moved from `C:\Source` to `C:\Workspace\code`, with lowercase folder names. This one is
   `C:\Workspace\code\roadbed.net.mcp`. `C:\Source` no longer exists. (2) Shared libraries now publish into
-  `C:\Workspace\libraries\<library>` instead of `C:\Workspace\Assemblies`. The Roadbed libraries are in
+  `C:\Workspace\libraries\<repository>`, and `C:\Workspace\Assemblies` is retired. The Roadbed libraries are in
   `C:\Workspace\libraries\roadbed`. You may read and copy from `C:\Workspace\libraries` (`.claude/settings.json` has
-  the folder under `additionalDirectories` plus the same `cp`, `Copy-Item` and `ls` rules as for
-  `C:\Workspace\Assemblies`). The re-vendoring section below says where the drop folders are, and its rules are
-  unchanged: only on an order, copy into the repo's own `src\`, never retarget a `HintPath`. A Build Order written
-  before this date that names a folder under `C:\Workspace\Assemblies` for a library that has since moved means the
-  new folder; say so in the hand-back. The 2026-11-07 line about reading `C:\Workspace\Assemblies` that sat here was
-  removed: you have run on that text since.
+  the folder under `additionalDirectories` plus `cp`, `Copy-Item` and `ls` rules against it); the entries for
+  `C:\Workspace\Assemblies` are removed with the folder. The re-vendoring section below says where the drop folders
+  are, and its rules are unchanged: only on an order, copy into the repo's own `src\`, never retarget a `HintPath`. A
+  Build Order written before this date that names a folder under `C:\Workspace\Assemblies` means the matching folder
+  under `C:\Workspace\libraries`; say so in the hand-back. The 2026-11-07 line about reading `C:\Workspace\Assemblies`
+  that sat here was removed: you have run on that text since.
 - **2026-11-07, later (attended session with Matt):** `tools/publish-mcp.ps1` no longer refuses while a session holds the exe; it renames the held file aside and copies the new one in, because the first live run hit a session's lock after the guard had passed. The merge bullet says so. Nothing else changed.
 - **2026-11-07, later (attended session with Matt):** the exe now has a maintained version: the csproj holds
   `<Version>1.1.0</Version>` with the source-revision suffix off, and the working agreement gained the bullet
@@ -99,11 +99,11 @@ Read-only git (`status`, `diff`, `log`, `show`, `branch`) is always fine.
 
 ### Re-vendoring from the drop folders happens on a leader's order, never on your own
 
-Each shared library's latest Release is published into its own drop folder under `C:\Workspace\libraries`; the Roadbed
-libraries are in `C:\Workspace\libraries\roadbed`. A library that has not moved there yet is still under
-`C:\Workspace\Assemblies`. The Build Order names the folder. You may read both and copy out of them
-(`.claude/settings.json` allows `cp`, `Copy-Item`, `ls` and `sha256sum` against them), so that a Build Order can carry
-a re-vendor step instead of waiting on Matt's hand copy.
+Each shared library's latest Release is published into its own drop folder under `C:\Workspace\libraries`, named for
+the repository that publishes it; the Roadbed libraries are in `C:\Workspace\libraries\roadbed`. The Build Order names
+the folder. You may read it and copy out of it (`.claude/settings.json` allows `cp`, `Copy-Item`, `ls` and `sha256sum`
+against `C:\Workspace\libraries`), so that a Build Order can carry a re-vendor step instead of waiting on Matt's hand
+copy.
 
 - **Only when an order says so.** You re-vendor when a Build Order from your leader names the folder, the files
   and the destination. A drop folder being newer than your copy is not an order. This repo takes a new version
