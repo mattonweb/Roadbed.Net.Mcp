@@ -74,8 +74,13 @@
       "Bash(cp C:/Workspace/Assemblies/:*)",
       "Bash(ls /c/Workspace/Assemblies/:*)",
       "Bash(ls C:/Workspace/Assemblies/:*)",
+      "Bash(cp /c/Workspace/libraries/:*)",
+      "Bash(cp C:/Workspace/libraries/:*)",
+      "Bash(ls /c/Workspace/libraries/:*)",
+      "Bash(ls C:/Workspace/libraries/:*)",
       "Bash(sha256sum:*)",
       "PowerShell(Copy-Item C:\\Workspace\\Assemblies\\:*)",
+      "PowerShell(Copy-Item C:\\Workspace\\libraries\\:*)",
       "PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File tools\\publish-mcp.ps1)",
       "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File tools/publish-mcp.ps1)"
     ],
@@ -87,7 +92,8 @@
       "Bash(cat .env:*)"
     ],
     "additionalDirectories": [
-      "C:\\Workspace\\Assemblies"
+      "C:\\Workspace\\Assemblies",
+      "C:\\Workspace\\libraries"
     ]
   },
   "env": {
