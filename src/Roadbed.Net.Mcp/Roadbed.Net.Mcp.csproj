@@ -49,7 +49,7 @@
        hop-by-hop re-validation and a resolver seam. Those need HttpClient directly. -->
   <ItemGroup>
     <Reference Include="Roadbed.Common">
-      <HintPath>..\Roadbed.Common.dll</HintPath>
+      <HintPath>..\libraries\Roadbed.Common.dll</HintPath>
     </Reference>
   </ItemGroup>
 
